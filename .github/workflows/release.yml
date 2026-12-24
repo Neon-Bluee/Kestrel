@@ -1,0 +1,71 @@
+name: Release Kestrel
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-tauri:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ''
+            rust_target: ''
+          - platform: ubuntu-22.04
+            args: ''
+            rust_target: ''
+          - platform: macos-latest
+            args: '--target aarch64-apple-darwin'
+            rust_target: 'aarch64-apple-darwin'
+          - platform: macos-latest
+            args: '--target x86_64-apple-darwin'
+            rust_target: 'x86_64-apple-darwin'
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Cache Cargo builds
+        uses: swatinem/rust-cache@v2
+
+      - name: Install Tauri CLI v2 & generate icons
+        shell: bash
+        run: |
+          npm install -g @tauri-apps/cli@^2
+          if [ ! -f src-tauri/icons/icon.ico ]; then
+            PY=$(command -v python3 || command -v python)
+            "$PY" -c "import struct,zlib; w=h=512; raw=b''.join(b'\x00'+b''.join(b'\x4f\x8c\xff\xff' if abs(x-256)+abs(y-256)<150 else (b'\x12\x16\x20\xff' if abs(x-256)<220 and abs(y-256)<220 else b'\x0c\x0d\x10\xff') for x in range(w)) for y in range(h)); chk=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); open('logo.png','wb').write(b'\x89PNG\r\n\x1a\n'+chk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chk(b'IDAT',zlib.compress(raw,6))+chk(b'IEND',b''))"
+            tauri icon logo.png
+          fi
+
+      - name: Build & upload release installers
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        with:
+          tauriScript: tauri
+          tagName: v__VERSION__
+          releaseName: 'Kestrel v__VERSION__'
+          releaseBody: 'Download the installer for your OS below (`.exe`/`.msi` for Windows, `.AppImage`/`.deb`/`.rpm` for Linux, `.dmg` for macOS).'
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

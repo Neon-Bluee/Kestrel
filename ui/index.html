@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kestrel</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Kestrel</span>
+      </div>
+      <div class="sidebar-label">Places</div>
+      <nav id="places-list" class="places-list"></nav>
+      <div class="sidebar-footer">
+        <div class="shortcut-row"><span>Fuzzy Search</span><kbd>⌘K</kbd></div>
+        <div class="shortcut-row"><span>Quick Preview</span><kbd>Space</kbd></div>
+        <div class="shortcut-row"><span>Split Pane</span><kbd>⌘\</kbd></div>
+        <div class="shortcut-row"><span>New Tab</span><kbd>⌘T</kbd></div>
+        <div class="shortcut-row"><span>Hidden Files</span><kbd>⌘.</kbd></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-back" class="icon-btn" title="Up / Parent (Backspace)">↑</button>
+          <div id="breadcrumbs" class="breadcrumbs"></div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-search" class="pill-btn">Search <kbd>⌘K</kbd></button>
+          <button id="btn-new-folder" class="icon-btn" title="New Folder">+</button>
+          <button id="btn-hidden" class="icon-btn" title="Toggle Hidden Files (⌘.)">•</button>
+          <button id="btn-split" class="icon-btn" title="Toggle Split Pane (⌘\)">◫</button>
+          <button id="btn-preview" class="icon-btn active" title="Toggle Preview (Space)">◨</button>
+        </div>
+      </header>
+
+      <section class="content-area">
+        <div id="panes-container" class="panes-container"></div>
+        <aside id="preview-drawer" class="preview-drawer">
+          <div class="preview-header">
+            <span id="preview-title">Quick Preview</span>
+            <span id="preview-meta" class="preview-meta"></span>
+          </div>
+          <div id="preview-body" class="preview-body">
+            <div class="empty-state">Select a file and press <kbd>Space</kbd></div>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="statusbar">
+        <span id="status-left">Ready</span>
+        <span id="status-right"></span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="palette-backdrop" class="palette-backdrop hidden">
+    <div class="palette">
+      <input id="palette-input" type="text" placeholder="Fuzzy jump to any file in current folder tree..." autocomplete="off" spellcheck="false" />
+      <div id="palette-results" class="palette-results">
+        <div class="empty-state">Type to search with Nucleo fuzzy matching</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
